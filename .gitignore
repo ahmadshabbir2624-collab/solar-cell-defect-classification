@@ -1,0 +1,56 @@
+# ---------------------------------------------------------------
+# Dataset images: never commit them.
+# The ELPV dataset is downloaded fresh in Colab from its official
+# repository (into /content/elpv-dataset, outside this repo).
+# These rules are a safety net in case a copy lands inside the repo.
+# ---------------------------------------------------------------
+elpv-dataset/
+data/raw/
+data/images/
+images/
+*.zip
+*.tar
+*.tar.gz
+
+# ---------------------------------------------------------------
+# Model files
+# Only the two FINAL models (models/baseline_model.pth and
+# models/modified_model.pth) are meant to be committed.
+# Intermediate checkpoints saved during training are ignored.
+# ---------------------------------------------------------------
+checkpoints/
+models/checkpoints/
+*.ckpt
+*_epoch*.pth
+
+# Experiment-tracking folders (in case such tools are used)
+runs/
+wandb/
+lightning_logs/
+
+# ---------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments and secrets
+.venv/
+venv/
+env/
+.env
+
+# ---------------------------------------------------------------
+# Jupyter / Colab
+# ---------------------------------------------------------------
+.ipynb_checkpoints/
+
+# ---------------------------------------------------------------
+# Operating system and editors
+# ---------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

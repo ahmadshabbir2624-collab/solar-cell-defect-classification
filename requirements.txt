@@ -1,0 +1,26 @@
+# Python dependencies for the Solar Cell Defect Classification project.
+#
+# Google Colab already ships with most of these (including a CUDA-enabled
+# PyTorch). We use minimum versions (>=) instead of exact pins so that
+# `pip install -r requirements.txt` in Colab does NOT replace Colab's
+# GPU build of PyTorch. The exact versions used for each experiment are
+# planned to be recorded at run time (see README.md, section
+# "6. Reproducibility").
+
+# Deep learning
+torch>=2.0
+torchvision>=0.15
+
+# Data handling
+numpy>=1.24
+pandas>=2.0
+Pillow>=9.0
+
+# Splitting and evaluation metrics (precision, recall, F1, confusion matrix)
+scikit-learn>=1.2
+
+# Plots (training curves, confusion matrices, filters, feature maps)
+matplotlib>=3.7
+
+# Progress bars during training
+tqdm>=4.65
