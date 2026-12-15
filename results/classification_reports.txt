@@ -1,0 +1,20 @@
+BASELINE 3x3
+               precision    recall  f1-score   support
+
+non-defective       0.90      0.75      0.82       226
+    defective       0.61      0.82      0.70       108
+
+     accuracy                           0.77       334
+    macro avg       0.75      0.79      0.76       334
+ weighted avg       0.81      0.77      0.78       334
+
+
+MODIFIED 5x5
+               precision    recall  f1-score   support
+
+non-defective       0.89      0.73      0.80       226
+    defective       0.59      0.81      0.68       108
+
+     accuracy                           0.75       334
+    macro avg       0.74      0.77      0.74       334
+ weighted avg       0.79      0.75      0.76       334

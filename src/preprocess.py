@@ -42,8 +42,8 @@ IMAGE_SIZE = 300  # pixels (height = width)
 NUM_CHANNELS = 1  # grayscale electroluminescence images
 
 # Placeholder normalization: (pixel - 0.5) / 0.5  ->  range about -1..1
-NORMALIZE_MEAN = (0.5,)
-NORMALIZE_STD = (0.5,)
+NORMALIZE_MEAN = (0.593547,)
+NORMALIZE_STD = (0.161286,)
 
 
 def get_train_transforms() -> transforms.Compose:

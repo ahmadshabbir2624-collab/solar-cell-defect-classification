@@ -1,58 +1,67 @@
-"""
-evaluate.py
-===========
-Evaluation of trained models on the TEST split. STATUS: skeleton only.
-Nothing has been evaluated yet; no results exist.
+import numpy as np
+import torch
+from sklearn.metrics import (
+    precision_score, recall_score, f1_score, confusion_matrix,
+    classification_report
+)
 
-Planned outputs (created only after real models have been trained)
-------------------------------------------------------------------
-results/classification_reports.txt   precision, recall, F1 per class
-results/confusion_matrices.png       one matrix per model, side by side
-results/experiments.csv              one row per (model, seed) run
-results/cell_type_comparison.csv     metrics separately for mono / poly
-results/prediction_examples.png      correct predictions with confidences
-results/false_positives.png          healthy cells predicted as defective
-results/false_negatives.png          defective cells predicted as healthy
-
-Why false negatives get special attention
------------------------------------------
-A false negative is a DEFECTIVE cell that the model calls healthy. In a
-real inspection this damaged cell would stay in service unnoticed, which
-is usually worse than a false alarm. So for each false negative we plan to
-record the image path, cell type, original defect probability and the
-model's confidence, and to compare which defects each model misses.
-
-Key metric reminder
--------------------
-* Precision (defective) = of the cells flagged defective, how many really are
-* Recall (defective)    = of the truly defective cells, how many were found
-                          (low recall = many false negatives)
-* F1                    = balance between precision and recall
-"""
-
-from __future__ import annotations
-
-# Class names in label order: index 0 and index 1.
 CLASS_NAMES = ("non-defective", "defective")
 DEFECTIVE_LABEL = 1
 
 
 def predict_split(model, loader, device):
-    """Run the model on a data split; return true labels, predicted labels
-    and predicted probability of 'defective'. NOT IMPLEMENTED YET."""
-    raise NotImplementedError
+    model.eval()
+    y_true, y_pred, probabilities = [], [], []
+
+    with torch.no_grad():
+        for images, labels in loader:
+            images = images.to(device)
+            logits = model(images)
+            probs = torch.softmax(logits, dim=1)[:, 1]
+            predictions = (probs >= 0.5).long()
+
+            y_true.extend(labels.numpy().tolist())
+            y_pred.extend(predictions.cpu().numpy().tolist())
+            probabilities.extend(probs.cpu().numpy().tolist())
+
+    return (
+        np.asarray(y_true),
+        np.asarray(y_pred),
+        np.asarray(probabilities)
+    )
 
 
-def compute_metrics(y_true, y_pred) -> dict:
-    """Precision, recall, F1 and confusion matrix. NOT IMPLEMENTED YET."""
-    raise NotImplementedError
+def compute_metrics(y_true, y_pred):
+    return {
+        "precision": precision_score(y_true, y_pred, zero_division=0),
+        "recall": recall_score(y_true, y_pred, zero_division=0),
+        "f1": f1_score(y_true, y_pred, zero_division=0),
+        "confusion_matrix": confusion_matrix(
+            y_true, y_pred, labels=[0, 1]
+        ).tolist(),
+        "classification_report": classification_report(
+            y_true, y_pred,
+            labels=[0, 1],
+            target_names=CLASS_NAMES,
+            zero_division=0
+        )
+    }
 
 
 def find_false_negatives(records, y_true, y_pred, probabilities):
-    """Return metadata of every defective cell predicted as healthy.
-    NOT IMPLEMENTED YET."""
-    raise NotImplementedError
+    results = []
 
+    for index, (true_label, predicted_label, probability) in enumerate(
+        zip(y_true, y_pred, probabilities)
+    ):
+        if int(true_label) == 1 and int(predicted_label) == 0:
+            record = records[index]
+            if hasattr(record, "to_dict"):
+                record = record.to_dict()
+            else:
+                record = dict(record)
 
-if __name__ == "__main__":
-    raise SystemExit("evaluate.py is a skeleton: evaluation is not implemented yet.")
+            record["predicted_defective_probability"] = float(probability)
+            results.append(record)
+
+    return results
